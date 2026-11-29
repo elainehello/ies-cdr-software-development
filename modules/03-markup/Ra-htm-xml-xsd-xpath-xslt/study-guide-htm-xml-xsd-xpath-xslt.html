@@ -131,7 +131,8 @@ section.level{border-top:3px solid var(--ink)}
 .code{margin:14px 0;border:1px solid var(--line);background:var(--code);border-radius:3px}
 .code .ch{font-size:12.5px;color:var(--mut);padding:5px 12px;border-bottom:1px solid var(--line)}
 .code pre{margin:0;padding:10px 0;overflow-x:auto;font-size:13.5px;line-height:1.55}
-.ln{display:block;padding:0 14px 0 0;white-space:pre}
+.ln{display:block;--h:calc(3.5em + min((var(--i, 0) + 2) * 1ch, 40%));padding:0 14px 0 var(--h);text-indent:calc(-1 * var(--h));white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.code pre{font-size:12px}.ln::before{width:2.1em;padding-right:.6em}.ln{--h:calc(2.7em + min((var(--i, 0) + 2) * 1ch, 40%))}}
 .ln::before{content:attr(data-n);display:inline-block;width:2.6em;text-align:right;padding-right:.9em;color:var(--cm);font-style:normal;user-select:none}
 .ln.on{background:var(--redsoft);box-shadow:inset 4px 0 var(--red)}
 .ln.ok{background:var(--oksoft);box-shadow:inset 4px 0 var(--ok)}
@@ -150,7 +151,7 @@ section.level{border-top:3px solid var(--ink)}
 .cap.good{background:var(--oksoft)}
 .ctl{display:flex;gap:8px;align-items:center}
 .ctl .cnt{font:13px "JetBrains Mono",monospace;color:var(--mut);min-width:4.5em;text-align:center}
-.vt{font:13.5px/1.7 "JetBrains Mono",ui-monospace,monospace;white-space:pre;overflow-x:auto}
+.vt{font:13.5px/1.7 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .vt .row{transition:opacity .25s}
 .vt .row.hid{opacity:0}
 .vt .row.cur .nd{background:var(--red);color:#fff;border-radius:2px;padding:0 3px}
@@ -220,6 +221,22 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .soonlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .soonlist div{border-top:3px solid var(--line);padding-top:8px}
 .soonlist b{font-stretch:112%;color:var(--mut);font-size:22px;display:block}
+/* expand button + full view */
+.code .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:1.7em}
+.cx{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1 system-ui,sans-serif;padding:3px 7px;min-height:0;min-width:0;height:auto;border-radius:3px;cursor:pointer;margin-left:auto;box-shadow:none}
+#codeview .code .ch{display:none}
+.cx:hover,.cx:focus-visible{border-color:var(--ink);background:var(--soft)}
+.treewrap{position:relative}
+.treewrap>.cx{position:absolute;top:6px;right:16px;z-index:2}
+#codeview{width:min(1200px,96vw);max-width:96vw;height:92vh;max-height:92vh;padding:0;border:3px solid var(--ink);background:var(--bg);color:var(--ink)}
+#codeview::backdrop{background:rgba(0,0,0,.55)}
+.cvh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:2px solid var(--ink);z-index:1}
+.cvx{border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;padding:4px 10px;cursor:pointer}
+.cvb{padding:12px 14px}
+#codeview .code{margin:0}
+#codeview .code pre,#codeview .tree5{font-size:15.5px;line-height:1.6}
+#codeview .tree5{max-height:none}
+@media print{.cx,#codeview{display:none}}
 /* enunciados tipo examen */
 .proto{border:2px solid var(--ink);margin:12px 0;background:var(--bg)}
 .proto>summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -280,7 +297,7 @@ table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:7px 8px;text
 table.dt thead th{border-bottom:3px solid var(--ink)}
 table.dt td.ok{color:var(--ok)}table.dt td.no{color:var(--red)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0!important;padding:2px 0!important}}
-.tree5{margin:0;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--line);padding:10px 12px;max-height:400px;overflow:auto;white-space:pre;position:relative}
+.tree5{margin:0;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--line);padding:10px 12px;max-height:400px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
 .tree5 .el{color:var(--tn)}.tree5 .at{color:var(--ta)}.tree5 .tx{color:var(--ink)}
 .tree5 .hit{background:var(--red);color:#fff!important;border-radius:2px}.tree5 .hit *{color:#fff!important}
 .tree5 .exp{outline:2px solid var(--ok);outline-offset:1px;border-radius:2px}
@@ -315,6 +332,10 @@ code.xq{font-size:14.5px;background:var(--code);border:1px solid var(--line);pad
 .mdet{margin:0;padding-left:1.1em;font-size:14px}
 footer{border-top:10px solid var(--ink);font-size:14px;color:var(--mut)}
 pre,.scroll{overflow-x:auto}
+/* code is never scrolled sideways: long lines wrap inside their box */
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.anatomy svg.anat{max-width:100%;height:auto}
+textarea{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -5075,11 +5096,43 @@ function hl(line, lang){
   }
   return out + esc(line.slice(pos));
 }
+/* ---------- expand long code into a near-full-screen view ---------- */
+const CODEVIEW = (() => {
+  const d = document.createElement('dialog'); d.id = 'codeview'; d.setAttribute('aria-label', 'Expanded code');
+  d.innerHTML = '<div class="cvh"><b></b><button type="button" class="cvx">✕ Close</button></div><div class="cvb"></div>';
+  document.body.appendChild(d);
+  d.querySelector('.cvx').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  return d;
+})();
+function openCode(src, title){
+  const b = CODEVIEW.querySelector('.cvb'); b.innerHTML = '';
+  const c = src.cloneNode(true); c.querySelectorAll('.cx').forEach(x => x.remove()); c.style.maxHeight = 'none';
+  b.appendChild(c); CODEVIEW.querySelector('b').textContent = title || 'Code';
+  CODEVIEW.showModal(); CODEVIEW.scrollTop = 0; b.scrollTop = 0;
+}
+function expandBtn(getSrc, title){
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cx'; btn.textContent = '⤢';
+  btn.title = 'Expand'; btn.setAttribute('aria-label', 'Expand ' + (title || 'code'));
+  btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openCode(getSrc(), title); });
+  return btn;
+}
+function addTreeExpanders(){
+  document.querySelectorAll('pre.tree5').forEach(t => {
+    if (t.parentElement.classList.contains('treewrap')) return;
+    const w = document.createElement('div'); w.className = 'treewrap'; t.before(w); w.appendChild(t);
+    w.appendChild(expandBtn(() => t, 'XML document'));
+  });
+}
 function codeBox(text, lang, title){
   const lines = text.split('\n');
   const box = document.createElement('div'); box.className = 'code';
   box.innerHTML = (title ? `<div class="ch">${esc(title)}</div>` : '') +
-    '<pre><code>' + lines.map((l,i) => `<span class="ln" data-n="${i+1}">${hl(l, lang)}\n</span>`).join('') + '</code></pre>';
+    '<pre><code>' + lines.map((l,i) => `<span class="ln" data-n="${i+1}" style="--i:${l.match(/^ */)[0].length}">${hl(l, lang)}\n</span>`).join('') + '</code></pre>';
+  if (lines.length >= 8 || lines.some(l => l.length > 56)) {
+    let ch = box.querySelector('.ch'); if (!ch) { ch = document.createElement('div'); ch.className = 'ch'; box.prepend(ch); }
+    ch.appendChild(expandBtn(() => box, title));
+  }
   return box;
 }
 function fillCode(el){ const b = codeBox(src(el.dataset.src), el.dataset.lang || 'xml', el.dataset.title); el.replaceWith(b); }
@@ -6474,6 +6527,7 @@ function buildReader(){
   const tick = () => { const t = performance.now(); while (i < roots.length && performance.now() - t < 40) { try { one(roots[i]); } catch (e) { console.warn('reader', e); } i++; } if (i < roots.length) setTimeout(tick, 0); else document.body.dataset.reader = 'ready'; };
   tick();
 }
+addTreeExpanders();
 setTimeout(buildReader, 300);
 $$('.tonly').forEach(b => b.hidden = true);
 (async () => {

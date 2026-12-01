@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+<!--
+            tipos globales 
+
+            tipoAlimento
+            tipoCantidad
+            tipoSemaforo
+
+
+            fyi
+            tipoCantidad valores bajo medio y alto
+            tipo semaforo valores rojo, amarillo, y verde
+-->
+
+
+<!-- Definimos alimentos -->
+<xs:element name="alimentos">
+    <xs:complexType>
+        <xs:sequence>
+            <xs:element name="alimento" type="tipoAlimento" maxOccurs="unbounded">
+        </xs:sequence>
+
+    </xs:complexType>
+</xs:element>
+
+<!-- Definimos tipoAlimento-->
+<xs:elements name="tipoAlimento">
+    <xs:comlexType>
+        <xs:sequence>
+            <xs:element name="proteinas" type="xs:string"/>
+            <xs:element name="grasas" type="xs:string"/>
+            <xs:element name="semaforo" type="xs:string" />
+        </xs:sequence>
+    </xs:complexType>
+</xs:elements>
+
+<!-- Definimos tipoCantidad-->
+<xs:elements name="tipoCantidad">
+    <xs:simpleContent>
+        <xs:extension>
+            <xs:attribute />
+        </xs:extension>
+    </xs:simpleContent>
+</xs:elements>
+
+
+</xs:schema>

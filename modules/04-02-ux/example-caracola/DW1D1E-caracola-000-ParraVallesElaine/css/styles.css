@@ -1,0 +1,45 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 20px;
+}
+
+.div-container {
+  display: flex;
+  flex-direction: row-reverse;   /* 21 goes on the right */
+  width: 540px;
+  height: 540px;
+  outline: 1px solid black;
+}
+
+/* every nested box fills what its parent leaves free */
+.box  { display: flex; flex: 1; }
+.box2 { flex-direction: column-reverse; } /* 13 at the bottom */
+.box3 { flex-direction: row; }            /* 8 on the left   */
+.box4 { flex-direction: column; }         /* 5 on top        */
+.box5 { flex-direction: row; }            /* 3 on the left   */
+.box6 { flex-direction: column; }         /* 2 on top        */
+.box7 { flex-direction: row-reverse; }    /* pink right, white left */
+
+/* every rectangle */
+.sq {
+  flex-grow: 0;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: sans-serif;
+  outline: 1px solid black;
+}
+
+/* flex-basis = size along the box's main axis (width in a row, height in a column) */
+.s21 { flex-basis: 50%; font-size: 80px; background-color: rgb(255, 135, 125); }
+.s13 { flex-basis: 75%; font-size: 60px; background-color: rgb(255, 210, 130); }
+.s8  { flex-basis: 75%; font-size: 40px; background-color: rgb(210, 250, 140); }
+.s5  { flex-basis: 72%; font-size: 24px; background-color: rgb(130, 250, 250); }
+.s3  { flex-basis: 72%;                  background-color: rgb(140, 150, 255); }
+.s2  { flex-basis: 70%;                  background-color: rgb(190, 140, 255); }
+.s1a { flex: 1;                          background-color: rgb(240, 120, 240); }
+.s1b { flex-basis: 60%;                  background-color: white; }

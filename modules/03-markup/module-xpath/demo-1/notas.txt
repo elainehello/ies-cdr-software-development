@@ -43,3 +43,59 @@
 
 website
 www.webtoolkitonline.com/xml-xpath-tester.html?
+
+<!-- codigo de alumno (asignatura) matriculado -->
+//carreras/carrera[starts-with(@id, 'c')]
+
+<!-- codigo de la carrera dinde haya un alumno matriculoa -->
+//alumno//carrera/@codigo <-- her solution
+
+
+<!-- nombres y apellidos de los alumnos con beca  (ordenado )-->
+//alumno[@beca='si']/nombre | //alumno[@beca='si']/apellido1| //alumno[@beca='si']/apellido2 <-- relative path
+
+//alumno/nombre[..@beca='si']|//alumno/apellido1[..@beca='si']|//alumno/apellido2[..@beca='si'] <-- her solution
+
+
+<!-- nombres de las asignaturas c04 -->
+//asignaturas/asignatura[@titulacion="c04"]/nombre
+
+//asignatura/nombre[../@titulacion="c04"] <-- her solution
+
+<-- nombre de las asignaturas del segundo (2) cuatrimestre -->
+//asignatura/nombre[../cuatrimestre=2]
+
+
+<-- nombre de las asignatura que no tienen cuatro creditos teoricos
+//asignatura[creditos_teoricos != 4]/nombre
+//asignatura/nombre[../creditos_teoricos != 4]  <-- her solution
+
+<-- codigo de la carrera que estudia el ultimo alumno -->
+//alumno[last()]/estudios/carrera/@codigo
+
+<-- codigo de las asignaturas que estudian mujeres -->>
+//alumno/sexo[.="Mujer"]/../estudios/asignaturas/asignatura/@codigo <-- her solution
+
+
+<-- nombre de los alumnos matriculados en la asignatura 'a02'
+//alumno/estudios/asignaturas/asignatura[@codigo='a02']/../../../nombre <-- her solution
+
+<-- codigos de la carreras que estudian los alumnos matriculado en alguna asignatura -->
+//alumno/estudios/asignaturas/asignatura/../../carrera/@codigo <-- her solution
+
+//alumno[estudios/asignaturas/asignatura]/estudios/carrera/@codigo
+
+<-- apellidos de todos los hombres -->
+//alumno[sexo='Hombre']/apellido1 | //alumno[sexo='Hombre']/apellido2
+//alumno/sexo[.='Hombre']/../apellido1 | //alumno/sexo[.='Hombre']/../apellido2
+
+
+<-- nombre de la carrera que estudia Victor Manuel -->
+//carreras/carrera[@id=//alumno/nombre[.="Victor Manuel"]/../estudios/carrera/@codigo]/nombre
+
+
+<-- nombre de las asignaturas que estudia Luisa -->
+//asignatura[@id=//alumno[nombre="Luisa"]/estudios/asignaturas/asignatura/@codigo]/nombre
+
+<-- primer apellido de los alumnos matriculados en la ingenieria de software -->
+<-- carrera Ingenieria Tecnica en Informatica de Sistemas-->

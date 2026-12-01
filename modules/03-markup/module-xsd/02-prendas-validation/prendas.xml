@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<prendas xmlns:xs="http://www.w3.org/2001/XMLSchema-instance"
+xs:noNamespaceSchemaLocation="ejemplo09.xsd">
+	<camiseta>
+		<color>Verde</color>
+		<estampado>Bob Esponja</estampado>
+	</camiseta>
+
+	<pantalon>
+		<talla>40</talla>
+		<cintura>Extrecha</cintura
+	</pantalon>
+
+	<camiseta>
+		<estampado>Space Invaders</estampado>
+		<color>Azul</color>
+	</camiseta>
+
+	<blusa>
+		<color>Crema</color>
+		<escote>Barco</escote>
+	</blusa>
+
+</prendas>

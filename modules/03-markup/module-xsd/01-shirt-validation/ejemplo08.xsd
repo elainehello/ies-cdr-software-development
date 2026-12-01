@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8">
+<xs:schema xmls:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="camiseta">
+		<xs:complexType>
+			<xs:all>
+				<xs:element name="color" type="xs:string"/>
+				<xs:element name="talla" type"xs:string"/>
+			</xs:all>
+		</xs:complexType>
+	</xs:element>
+	
+</xs:schema>

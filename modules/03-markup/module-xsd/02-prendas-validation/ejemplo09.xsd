@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified">
+
+    <xs:element name="prendas">
+        <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+
+                <!-- Pantalones: talla y cintura, any order -->
+                <xs:element name="pantalon">
+                    <xs:complexType>
+                        <xs:all>
+                            <xs:element name="talla" type="xs:string"/>
+                            <xs:element name="cintura" type="xs:string"/>
+                        </xs:all>
+                    </xs:complexType>
+                </xs:element>
+
+                <!-- Camisetas: color y estampado, any order -->
+                <xs:element name="camiseta">
+                    <xs:complexType>
+                        <xs:all>
+                            <xs:element name="color" type="xs:string"/>
+                            <xs:element name="estampado" type="xs:string"/>
+                        </xs:all>
+                    </xs:complexType>
+                </xs:element>
+
+                <!-- Blusas: color y escote, any order -->
+                <xs:element name="blusa">
+                    <xs:complexType>
+                        <xs:all>
+                            <xs:element name="color" type="xs:string"/>
+                            <xs:element name="escote" type="xs:string"/>
+                        </xs:all>
+                    </xs:complexType>
+                </xs:element>
+
+            </xs:choice>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

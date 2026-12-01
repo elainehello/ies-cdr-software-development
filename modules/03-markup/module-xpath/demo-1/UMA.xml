@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <universidad>
 	<nombre>Universidad de Malaga</nombre>
 	<direccion>Avenida de Cervantes,s/n</direccion>
@@ -22,7 +22,7 @@
 			<plan>2002</plan>
 			<creditos>280</creditos>
 			<centro>ETSI Informatica</centro>
-		</carrera>
+		</carrera>ed download
 		<carrera id="c04">
 			<nombre>Letras Hisp�nicas</nombre>
 			<plan>2003</plan>

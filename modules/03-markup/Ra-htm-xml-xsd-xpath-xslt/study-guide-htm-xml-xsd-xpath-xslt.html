@@ -279,6 +279,7 @@ table.fa td:first-child{white-space:nowrap}
 .rt-four{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rt-four .code{min-width:0}.rt-stuck{border-left:4px solid var(--red);padding:6px 10px}
 @media (max-width:800px){.rt-four{grid-template-columns:1fr}}
 .tg-ask{margin:4px 0}.tg-list{margin:6px 0 6px 1.2em}.tg-list li{margin:3px 0}.tg-more{margin-top:8px}.tg-more summary{cursor:pointer;font-size:14px;color:var(--mut)}
+.alts{margin-top:10px;border-left:4px solid var(--ok,#1d7a2e);padding:4px 10px}.alts p{margin:0 0 4px}.alts ul{margin:0;padding-left:1.1em}.alts li{margin:4px 0}
 .nodecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}.nodecard{border:2px solid;background:var(--bg);min-width:0}.nodecard .nch{margin:0;padding:6px 10px;font-weight:700;font-size:14px}.nodecard .nch code{background:none;color:inherit}.nodecard table{width:100%;border-collapse:collapse;font-size:14px}.nodecard th{text-align:left;color:var(--mut);font-weight:600;padding:4px 10px;vertical-align:top;width:34%;white-space:nowrap}.nodecard td{padding:4px 10px 4px 0;overflow-wrap:anywhere}.nodecard tr+tr{border-top:1px solid var(--line)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 @media(max-width:700px){.two{grid-template-columns:1fr}}
@@ -6891,6 +6892,47 @@ function typesIn(xsd){
 }
 const SHEET = (() => { const x = document.getElementById('hsheet'); return x ? x.textContent.replace(/^\n/, '').replace(/\s+$/, '') + '\n' : ''; })();
 function confirmSheet(ex) { const b = $('[data-a=sheet]', ex); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Start from the chuleta'; return true; } b.dataset.sure = '1'; b.textContent = 'Click again: this replaces your answer'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start from the chuleta'; }, 4000); return false; }
+function marksOf(e) {
+  const x = new DOMParser().parseFromString(e.xml, 'application/xml').documentElement;
+  const sd = new DOMParser().parseFromString(e.xsd, 'application/xml');
+  const XSN = 'http://www.w3.org/2001/XMLSchema';
+  const decl = n => [...sd.getElementsByTagNameNS(XSN, 'element')].find(d => d.getAttribute('name') === n);
+  const adecl = n => [...sd.getElementsByTagNameNS(XSN, 'attribute')].find(d => d.getAttribute('name') === n);
+  const seen = new Map(), lines = [];
+  const walk = (el, depth, path) => {
+    const key = path + '/' + el.tagName;
+    const kids = [...el.children], d = decl(el.tagName), own = [...el.attributes].filter(a => !a.name.startsWith('xmlns') && !a.name.includes(':'));
+    if (!seen.has(key)) {
+      const m = [];
+      if (kids.length) m.push('C');
+      if (own.length) m.push('A');
+      if (!kids.length && el.textContent.trim()) m.push('T');
+      if (!kids.length && !el.textContent.trim()) m.push('V');
+      const sibs = el.parentElement ? [...el.parentElement.children].filter(s => s.tagName === el.tagName).length : 1;
+      if (d && d.getAttribute('maxOccurs') === 'unbounded' || sibs > 1) m.push('+');
+      if (d && d.getAttribute('minOccurs') === '0') m.push('?');
+      const at = [...el.attributes].filter(a => !a.name.startsWith('xmlns') && !a.name.includes(':')).map(a => { const ad = adecl(a.name); return '@' + a.name + (ad && ad.getAttribute('use') === 'required' ? '' : '?'); });
+      seen.set(key, lines.length);
+      lines.push('  '.repeat(depth) + el.tagName.padEnd(Math.max(1, 18 - 2 * depth)) + ' ' + m.join(' ') + (at.length ? '   ' + at.join(' ') : ''));
+    }
+    kids.forEach(k => walk(k, depth + 1, key));
+  };
+  walk(x, 0, '');
+  return lines.join('\n') + '\n\n@x? = optional attribute';
+}
+function emptyBlocks(xsd) {
+  const keep = /^\s*(<\?xml|<\/?xs:(schema|complexType|simpleType|sequence|choice|all|simpleContent|complexContent|extension|restriction)\b)/;
+  const out = []; let dots = false, rootDone = false;
+  for (const l of xsd.split('\n')) {
+    if (/^\s*<!--/.test(l)) continue;
+    const isRoot = !rootDone && /^\s{0,2}<xs:element\b/.test(l);
+    if (isRoot) { out.push(l); rootDone = /\/>\s*$/.test(l) || rootDone; if (!/\/>\s*$/.test(l)) rootDone = true; dots = false; continue; }
+    if (/^\s*<\/xs:element>/.test(l)) { out.push(l); continue; }
+    if (keep.test(l) || !l.trim()) { out.push(l.replace(/<!--.*?-->/g, '').replace(/\s+$/, '')); dots = false; continue; }
+    if (!dots) { out.push(l.match(/^\s*/)[0] + '…'); dots = true; }
+  }
+  return out.join('\n');
+}
 const host = $('#l4ex');
 L4.forEach((e, n) => {
   const ex = document.createElement('div'); ex.className = 'exercise xex excontent'; ex.id = 'x-' + e.id;
@@ -6906,10 +6948,15 @@ L4.forEach((e, n) => {
    <div class="btns"><button class="primary" data-a="val">Validate</button><button data-a="hint">Hint</button><button data-a="sol">Show solution</button><button data-a="reset">Reset</button><button data-a="sheet" title="Replace your answer with the exam chuleta, to fill it in">Start from the chuleta</button><button data-a="showsheet">Chuleta beside me</button><button data-a="rev" class="tonly">Teacher, review it</button></div>
    <div class="sheetbox" hidden></div>
    <div class="fb" aria-live="polite"></div>
+   <div class="hint1" hidden></div><div class="hint2" hidden></div>
    <div class="hintbox" hidden><p><b>Types you'll need</b> (global, with these names):</p><ul>${types.map(t => `<li><code>${esc(t.name)}</code>: ${t.kind === 'simpleType' ? 'simpleType' : 'complexType'} (${esc(t.shape)})</li>`).join('')}</ul></div>
    <div class="solbox" hidden></div>`;
   (e.where && $('#' + e.where) ? $('#' + e.where) : e.bonus && $('#l4bonus') ? $('#l4bonus') : host).appendChild(ex);
   $('.xmlbox', ex).appendChild(codeBox(e.xml, 'xml', e.id + '.xml'));
+  $('.hint1', ex).innerHTML = '<p><b>Hint 1 · Step A done for you.</b> Compare with your own marks: <b>C</b> children · <b>A</b> attributes · <b>T</b> only text · <b>V</b> empty · <b>+</b> repeats · <b>?</b> can be missing.</p>';
+  $('.hint1', ex).appendChild(codeBox(marksOf(e), 'text', e.id + '.xml, marked'));
+  $('.hint2', ex).innerHTML = '<p><b>Hint 2 · every block opened, still empty.</b> The names and shapes are decided: fill in the lines where you see <code>…</code>.</p>';
+  $('.hint2', ex).appendChild(codeBox(emptyBlocks(e.xsd), 'xml', e.id + '.xsd, skeleton'));
   $('.solbox', ex).appendChild(codeBox(e.xsd, 'xml', e.id + '.xsd (solution: passes all ' + e.cases.length + ' tests)'));
   const ta = $('.ans', ex), fb = $('.fb', ex);
   ta.value = drafts[e.id] || e.start || SKEL;
@@ -6917,7 +6964,9 @@ L4.forEach((e, n) => {
   ex.addEventListener('click', ev => {
     const b = ev.target.closest('button[data-a]'); if (!b) return;
     const a = b.dataset.a;
-    if (a === 'hint') $('.hintbox', ex).hidden = false;
+    if (a === 'hint') { const h1 = $('.hint1', ex), h2 = $('.hint2', ex);
+      if (h1.hidden) { h1.hidden = false; b.textContent = 'Hint 2: the empty blocks'; }
+      else if (h2.hidden) { h2.hidden = false; $('.hintbox', ex).hidden = false; b.textContent = 'Hints shown'; } }
     if (a === 'sol') $('.solbox', ex).hidden = false;
     if (a === 'reset') { ta.value = e.start || SKEL; delete drafts[e.id]; try { localStorage.setItem(DKEY, JSON.stringify(drafts)); } catch(err) {} fb.innerHTML = ''; }
     if (a === 'val') fb.innerHTML = runL4(e, ta.value, ex);
@@ -7041,6 +7090,89 @@ function xstepsStepper(el) {
     f.cap.innerHTML = st.cap; f.cap.className = 'cap';
   });
 }
+/* ---- other correct routes to the same nodes, each one verified on the document ---- */
+function altPaths(doc, e, ctx, refNodes, mine) {
+  if (!refNodes || !refNodes.length || refNodes.some(n => !n || n.nodeType === 9)) return [];
+  const ID = n => n.nodeType === 1 && [...n.attributes].find(a => /^(id|codigo|cod|ref|num|nia|dni|isbn|numero)$/i.test(a.name) || /^id[A-Z_]|_id$|^id$/i.test(a.name));
+  const q = v => v.includes("'") ? `"${v}"` : `'${v}'`;
+  const step = n => n.nodeType === 2 ? '@' + n.name : n.nodeType === 3 ? 'text()' : n.nodeName;
+  const owner = n => n.nodeType === 2 ? n.ownerElement : n.parentNode;
+  const elOf = n => n.nodeType === 1 ? n : owner(n);
+  const absPath = n => { const parts = []; let x = n;
+    while (x && x.nodeType !== 9) { let st = step(x);
+      if (x.nodeType === 1 && x.parentNode && x.parentNode.nodeType === 1) { const id = ID(x);
+        if (id) st += `[@${id.name}=${q(id.value)}]`;
+        else { const sib = [...x.parentNode.children].filter(c => c.nodeName === x.nodeName); if (sib.length > 1) st += `[${sib.indexOf(x) + 1}]`; } }
+      parts.unshift(st); x = owner(x); }
+    return '/' + parts.join('/'); };
+  const nearestId = n => { let x = owner(n); while (x && x.nodeType === 1) { if (ID(x)) return x; x = x.parentNode; } return null; };
+  const C = [];
+  const add = (label, xp) => C.push({label, xp});
+  if (refNodes.length === 1) add('absolute, from the root (works from any context)', absPath(refNodes[0]));
+  const namePath = n => { const p = []; let x = n; while (x && x.nodeType !== 9) { p.unshift(step(x)); x = owner(x); } return p; };
+  const paths = refNodes.map(n => namePath(n).join('/')), samePath = paths.every(p => p === paths[0]);
+  if (samePath) { const np = namePath(refNodes[0]), L = np.length;
+    add('absolute, every step written (no predicates needed here)', '/' + np.join('/'));
+    add('anywhere in the document with //', '//' + np[L - 1]);
+    if (L >= 2) add('the last two steps, from anywhere', '//' + np.slice(L - 2).join('/'));
+    if (L >= 2 && np[L - 1][0] !== '@' && np[L - 1] !== 'text()') add('the parent as a condition', `//${np[L - 1]}[parent::${np[L - 2]}]`);
+    if (L >= 3) add('skip the middle levels with //', `/${np[0]}//${np[L - 1]}`); }
+  const tryLast = [];
+  if (refNodes.length > 1 && refNodes.length <= 3) tryLast.push(['absolute, one path per node joined with |', refNodes.map(absPath).join(' | ')]);
+  const names = [...new Set(refNodes.map(step))];
+  if (names.length === 1) {
+    const nm = names[0], ancs = [...new Set(refNodes.map(nearestId))];
+    if (ancs.length === 1 && ancs[0]) { const a = ancs[0], id = ID(a);
+      add(`identify the ${a.nodeName} by its ${id.name}, then go down`, `//${a.nodeName}[@${id.name}=${q(id.value)}]//${nm}`);
+      if (nm[0] !== '@' && nm !== 'text()') add(`the condition on an ancestor, written in the predicate`, `//${nm}[ancestor::${a.nodeName}/@${id.name}=${q(id.value)}]`); }
+    const par = [...new Set(refNodes.map(n => owner(n)))];
+    if (par.length === 1 && par[0].nodeType === 1 && nm[0] !== '@' && nm !== 'text()') { const pid = ID(par[0]);
+      if (pid) add('the condition on the parent, with ..', `//${nm}[../@${pid.name}=${q(pid.value)}]`); }
+    if (refNodes.length === 1 && refNodes[0].nodeType === 1 && !refNodes[0].children.length) { const t = refNodes[0].textContent.trim();
+      if (t && t.length < 40) add('by its own text', `//${nm}[.=${q(t)}]`); }
+    if (nm[0] === '@' && refNodes.every(n => n.nodeType === 2)) { const ow = [...new Set(refNodes.map(n => n.ownerElement.nodeName))];
+      if (ow.length === 1) add('first the element, then its attribute', absPath(refNodes[0].ownerElement).replace(/\[[^\]]*\]$/, '') === '' ? '' : `//${ow[0]}[@${nm.slice(1)}]/${nm}`); }
+    if (refNodes.every(n => n.nodeType === 1)) { const kid = refNodes[0].firstElementChild;
+      if (kid && refNodes.every(n => n.firstElementChild && n.firstElementChild.nodeName === kid.nodeName)) add('go down to a child and climb back with ..', `${e.ref.replace(/\s+$/, '')}/${kid.nodeName}/..`); }
+  }
+  { const m = e.ref.trim().match(/^\/[\w-]+(?:\/[\w-]+)*\/([\w-]+\[[\s\S]*)$/); if (m) add('the same filter, starting with //', '//' + m[1]); }
+  { const m = e.ref.trim().match(/^\/\/([\w-]+)\[([^\]]+)\]\/([\w@-]+)$/); if (m) add('the filter on the node itself, climbing with ..', `//${m[1]}/${m[3]}[../${m[2].trim().replace(/^(@?[\w-]+)/, '$1')}]`.replace('[../@', '[../@')); }
+  { const R = e.ref.trim();
+    const up = c => c.trim()
+      .replace(/^not\((@?[\w-]+)\)$/, 'not(../$1)')
+      .replace(/^(contains|starts-with)\((@?[\w-]+),/, '$1(../$2,')
+      .replace(/^(@?[\w-]+)\s*(=|!=|<=|>=|<|>)\s*(.+)$/, '../$1 $2 $3');
+    let m = R.match(/^(.*\/\/?)([\w-]+)\[([^\[\]]+)\]\/([\w-]+)$/);           // …X[cond]/Y
+    if (m && !/^\d+$|last\(\)|position\(\)/.test(m[3])) {
+      const c2 = up(m[3]); if (c2 !== m[3].trim()) add('the condition moved onto the node you return, looking up with ../', `${m[1]}${m[2]}/${m[4]}[${c2}]`);
+      add('the node you want, with its parent as a condition', `//${m[4]}[parent::${m[2]}[${m[3].trim()}]]`); }
+    m = R.match(/^(.*\/\/?)([\w-]+)\/([\w-]+)\[\.\.\/([^\[\]]+)\]$/);          // …X/Y[../cond]
+    if (m) add('the condition on the parent, then step down', `${m[1]}${m[2]}[${m[4].trim()}]/${m[3]}`);
+    m = R.match(/^\/\/([\w-]+)\/([\w-]+)(\[.*)$/);                             // //a/b[…]… → //b[…]…
+    if (m) add('start directly at the filtered node with //', `//${m[2]}${m[3]}`);
+    m = R.match(/^((?:\/[\w-]+)+)\/([\w-]+)\[(\d+|last\(\))\](.*)$/);          // positions
+    if (m) { add('position written with position()', `${m[1]}/${m[2]}[position()=${m[3]}]${m[4]}`); add('from anywhere with //', `//${m[2]}[${m[3]}]${m[4]}`); }
+    if (R.length < 45 && !/[|(]/.test(R.replace(/\[[^\]]*\]/g, ''))) {
+      const ax = R.replace(/\/\//g, '/descendant-or-self::node()/').replace(/(^|\/)@([\w-]+)/g, '$1attribute::$2').replace(/(^|\/)\.\.(?=\/|$)/g, '$1parent::node()').replace(/(^|\/)\*(?=\/|\[|$)/g, '$1child::*').replace(/(^|\/)([a-zA-Z_][\w-]*)(?=\/|\[|$)/g, (s0, a1, n1) => /^(descendant-or-self|attribute|parent|child|text|node)$/.test(n1) ? s0 : a1 + 'child::' + n1);
+      if (ax !== R) add('the long form, with every axis written out', ax); }
+  }
+  if (e.ctx && e.ctx !== '/' && !/^[\/(]/.test(e.ref.trim())) {
+    add('the same, written from the context node with ./', './' + e.ref.trim());
+    if (names.length === 1 && names[0][0] !== '@' && names[0] !== 'text()') { add('anywhere below the context node', './/' + names[0]); add('with the explicit axis', 'descendant::' + names[0]); }
+    add('absolute: the context path, then yours', `(${e.ctx})/${e.ref.trim()}`);
+  }
+  tryLast.forEach(([l, x]) => add(l, x));
+  const norm = x => x.replace(/\s+/g, '').replace(/"/g, "'");
+  const seen = new Set([norm(e.ref), norm(e.alt || ''), norm(mine || '')]), out = [];
+  for (const c of C) { if (!c.xp || seen.has(norm(c.xp))) continue;
+    try { const r = xsnap(doc, c.xp, ctx); if (r.length === refNodes.length && r.every(n => refNodes.includes(n))) { seen.add(norm(c.xp)); out.push(c); } } catch (err) {}
+    if (out.length >= 4) break; }
+  return out;
+}
+function altHTML(list) {
+  if (!list.length) return '';
+  return `<div class="alts"><p><b>Other ways to reach the same node${list.length ? 's' : ''}</b> (each one checked on the XML):</p><ul>${list.map(a => `<li><code class="xq">${esc(a.xp)}</code><span class="mut"> · ${a.label}</span></li>`).join('')}</ul></div>`;
+}
 /* ---- XPath exercises ---- */
 $$('.xpex').forEach(host => {
   const lv = host.dataset.lv;
@@ -7074,7 +7206,7 @@ $$('.xpex').forEach(host => {
       if (!mine.nodes) { fb.innerHTML = `<div class="bad">Your expression returns a value (${esc(String(mine.v))}), not nodes. This question wants nodes.</div>`; card.dataset.last = 'returned a value'; return; }
       const same = mine.nodes.length === ref.nodes.length && mine.nodes.every((x, i) => x === ref.nodes[i]);
       const first = tv.mark(mine.nodes, 'hit');
-      if (same) { fb.innerHTML = `<div class="okm">✔ Correct: ${mine.nodes.length} node(s).</div><ol class="reslist5">${mine.nodes.slice(0, 12).map(x => `<li>${esc(ndesc(x))}</li>`).join('')}</ol>`; tv.scrollTo(first); card.dataset.last = 'correct'; return; }
+      if (same) { fb.innerHTML = `<div class="okm">✔ Correct: ${mine.nodes.length} node(s).</div><ol class="reslist5">${mine.nodes.slice(0, 12).map(x => `<li>${esc(ndesc(x))}</li>`).join('')}</ol>` + altHTML(altPaths(doc, e, ctx, ref.nodes, v)); tv.scrollTo(first); card.dataset.last = 'correct'; return; }
       tv.mark(ref.nodes, 'exp');
       const extra = mine.nodes.filter(x => !ref.nodes.includes(x)).length, missing = ref.nodes.filter(x => !mine.nodes.includes(x)).length;
       let why = '';
@@ -7092,7 +7224,7 @@ $$('.xpex').forEach(host => {
     card.addEventListener('click', ev => { const b = ev.target.closest('button[data-a]'); if (!b) return;
       if (b.dataset.a === 'chk') check();
       if (b.dataset.a === 'hint') $('.hintbox', card).hidden = false;
-      if (b.dataset.a === 'sol') { $('.solbox', card).hidden = false; tv.clear(); const r = xany(doc, e.ref, ctx); if (r.nodes) { $('.treed', card).open = true; tv.scrollTo(tv.mark(r.nodes, 'exp')); } }
+      if (b.dataset.a === 'sol') { const sb = $('.solbox', card); if (!sb.dataset.alts && !e.value) { const rr = xany(doc, e.ref, ctx); sb.insertAdjacentHTML('beforeend', altHTML(altPaths(doc, e, ctx, rr.nodes))); sb.dataset.alts = '1'; } sb.hidden = false; tv.clear(); const r = xany(doc, e.ref, ctx); if (r.nodes) { $('.treed', card).open = true; tv.scrollTo(tv.mark(r.nodes, 'exp')); } }
       if (b.dataset.a === 'rev') { openT(); ask(`Review my XPath 1.0 answer.\nDataset: ${e.ds}.xml. Context node: ${e.ctx}.\nQuestion: ${card.querySelector('p:nth-of-type(2)').textContent}\nReference answer (for you; don't just paste it): ${e.ref}\nMy answer: ${inp.value}\nAutomatic check: ${card.dataset.last || 'not run'}\nExplain step by step what my expression selects and why, compared with what the question wants.`, 'Review my XPath: ' + inp.value, card.closest('section.level')); }
     });
   });
